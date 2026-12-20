@@ -50,6 +50,12 @@ def check():
             if [code.upper() for code in ids] != names:
                 problems.append(f"{rel} 菜名与定位点不一致")
             cards.update(names)
+        # 首页可以复用章内图片，校验路径和来源，但不额外计算正文图位。
+        if p == ROOT / "README.md":
+            for m in LINK.finditer(text):
+                if m[1] and not any(ROOT / m[3] == BOOK / item["文件"] for item in images.values()):
+                    problems.append("首页插图未列入清单")
+            continue
         blocks = FIGURE.findall(text)
         if text.count("![") != len(blocks) or text.count("<!-- 配图开始") != len(blocks) or text.count("<!-- 配图结束") != len(blocks):
             problems.append(f"{rel} 配图块数量与图片数量不符")
